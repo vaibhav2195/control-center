@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Animated Background -->
+        <div class="bg-mesh"></div>
+
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-glow">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <span class="logo-label">Control<br>Center</span>
+            </div>
+
+            <div class="nav-items">
+                <button class="nav-item active" data-tab="keyboard" id="nav-keyboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01"/>
+                        <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/>
+                        <path d="M8 16h8"/>
+                    </svg>
+                    <span>Keyboard</span>
+                </button>
+
+                <button class="nav-item" data-tab="fans" id="nav-fans">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
+                        <path d="M12 9c-1.5-3-4-4-6-3s-3 4-1.5 6"/>
+                        <path d="M15.5 14.5c3 1.5 5 .5 6-1.5s0-5-2.5-5"/>
+                        <path d="M8.5 14.5c-1.5 3-.5 5 1.5 6s5 0 5-2.5"/>
+                    </svg>
+                    <span>Fans</span>
+                </button>
+                <button class="nav-item" data-tab="power" id="nav-power">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                    <span>Power</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="device-badge" id="device-badge">
+                    <span class="device-dot"></span>
+                    <span id="device-name">Detecting...</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Keyboard Tab -->
+            <section class="tab-panel active" id="tab-keyboard">
+                <div class="panel-header">
+                    <h1>Keyboard Backlight</h1>
+                    <p class="panel-subtitle">Control your keyboard LED color and brightness</p>
+                </div>
+
+                <div class="cards-grid">
+                    <!-- Power Card -->
+                    <div class="card card-power">
+                        <div class="card-label">Power</div>
+                        <div class="power-row">
+                            <button class="power-btn power-off" id="btn-off">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/></svg>
+                                <span>OFF</span>
+                            </button>
+                            <button class="power-btn power-on" id="btn-on">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/></svg>
+                                <span>ON</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Brightness Card -->
+                    <div class="card card-brightness">
+                        <div class="card-label">Brightness</div>
+                        <div class="brightness-display">
+                            <span class="brightness-num" id="brightness-value">5</span>
+                            <span class="brightness-max">/ 5</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-icon">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="slider-svg-icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                            </span>
+                            <input type="range" class="custom-slider" id="brightness-slider" min="0" max="5" value="5" step="1">
+                            <span class="slider-icon">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="slider-svg-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                            </span>
+                        </div>
+                        <div class="slider-marks" id="brightness-marks">
+                            <span class="mark" data-val="0">0</span>
+                            <span class="mark" data-val="1">1</span>
+                            <span class="mark" data-val="2">2</span>
+                            <span class="mark" data-val="3">3</span>
+                            <span class="mark" data-val="4">4</span>
+                            <span class="mark" data-val="5">5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Color Presets -->
+                <div class="card card-colors">
+                    <div class="card-top">
+                        <div class="card-label">Color Presets</div>
+                        <div class="current-color-badge" id="current-color-badge">
+                            <span class="color-dot" id="color-dot"></span>
+                            <span id="current-color-name">Select a color</span>
+                        </div>
+                    </div>
+                    <div class="presets-grid" id="presets-grid"></div>
+                    <button class="rainbow-btn" id="rainbow-btn" style="margin-top: 16px;">
+                        <span class="rainbow-text">🌈 Rainbow Breathing</span>
+                        <span class="rainbow-sub">Cycle colors with a breathing animation</span>
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- Fans Tab -->
+            <section class="tab-panel" id="tab-fans">
+                <div class="panel-header">
+                    <h1>Fan Control</h1>
+                    <p class="panel-subtitle">Monitor and control CPU & GPU fans</p>
+                </div>
+
+                <div class="fan-gauges">
+                    <div class="card fan-card">
+                        <div class="card-label">CPU Fan</div>
+                        <div class="gauge-ring" id="cpu-gauge">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="gauge-bg" cx="60" cy="60" r="52" stroke-width="8" fill="none"/>
+                                <circle class="gauge-fill" id="cpu-gauge-fill" cx="60" cy="60" r="52" stroke-width="8" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                            </svg>
+                            <div class="gauge-center">
+                                <span class="gauge-val" id="cpu-rpm">--</span>
+                                <span class="gauge-unit">RPM</span>
+                            </div>
+                        </div>
+                        <div class="fan-stats">
+                            <div class="fan-stat"><span class="stat-label">Temp</span><span class="stat-val" id="cpu-temp">--°C</span></div>
+                            <div class="fan-stat"><span class="stat-label">Duty</span><span class="stat-val" id="cpu-duty">--%</span></div>
+                        </div>
+                    </div>
+                    <div class="card fan-card">
+                        <div class="card-label">GPU Fan</div>
+                        <div class="gauge-ring" id="gpu-gauge">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="gauge-bg" cx="60" cy="60" r="52" stroke-width="8" fill="none"/>
+                                <circle class="gauge-fill" id="gpu-gauge-fill" cx="60" cy="60" r="52" stroke-width="8" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                            </svg>
+                            <div class="gauge-center">
+                                <span class="gauge-val" id="gpu-rpm">--</span>
+                                <span class="gauge-unit">RPM</span>
+                            </div>
+                        </div>
+                        <div class="fan-stats">
+                            <div class="fan-stat"><span class="stat-label">Temp</span><span class="stat-val" id="gpu-temp">--°C</span></div>
+                            <div class="fan-stat"><span class="stat-label">Duty</span><span class="stat-val" id="gpu-duty">--%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Fan Mode</div>
+                    <div class="mode-btns" id="fan-mode-btns">
+                        <button class="mode-btn active" data-mode="auto">Auto</button>
+                        <button class="mode-btn" data-mode="silent">Silent</button>
+                        <button class="mode-btn" data-mode="normal">Normal</button>
+                        <button class="mode-btn" data-mode="turbo">Turbo</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Power Tab -->
+            <section class="tab-panel" id="tab-power">
+                <div class="panel-header">
+                    <h1>Power Profiles</h1>
+                    <p class="panel-subtitle">Switch performance modes and CPU settings</p>
+                </div>
+
+                <div class="profile-cards" id="profile-cards">
+                    <button class="profile-card" data-profile="quiet">
+                        <div class="profile-icon">🔇</div>
+                        <div class="profile-name">Quiet</div>
+                        <div class="profile-desc">Low power, silent</div>
+                    </button>
+                    <button class="profile-card active" data-profile="balanced">
+                        <div class="profile-icon">⚖️</div>
+                        <div class="profile-name">Balanced</div>
+                        <div class="profile-desc">Default mode</div>
+                    </button>
+                    <button class="profile-card" data-profile="performance">
+                        <div class="profile-icon">🚀</div>
+                        <div class="profile-name">Performance</div>
+                        <div class="profile-desc">Max CPU/GPU</div>
+                    </button>
+                    <button class="profile-card" data-profile="extreme">
+                        <div class="profile-icon">🔥</div>
+                        <div class="profile-name">Extreme</div>
+                        <div class="profile-desc">Overclocked</div>
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <div class="card-label">CPU Turbo Boost</div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="boost-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="power-info" id="power-info">
+                        <div class="info-item"><span>PL1</span><span id="pl1-val">-- W</span></div>
+                        <div class="info-item"><span>PL2</span><span id="pl2-val">-- W</span></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-msg" id="toast-msg">Applied!</span>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
