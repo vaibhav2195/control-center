@@ -9,28 +9,38 @@ need daily, and does not load any vendor library.
 | Talks to | `AcpiBridge.sys`, the driver already on the laptop | `tuxedo-drivers`, see [linux/README.md](linux/README.md) |
 | Administrator rights | not needed | only to install the driver and udev rules |
 | Runs without a window | no | yes, with an icon in the tray |
-| Tested on the laptop | yes | reading only; the rest on a simulated P15 |
+| Tested on the laptop | yes | installing, reading and a fixed fan speed; the rest on a simulated P15 |
 
 ## Install on Linux
 
 For Linux Mint 22, Ubuntu 24.04 or newer, on a COLORFUL P15 23 only. Other models are
 refused, because the driver talks to the fan controller.
 
+Download the `.deb` from the
+[releases](https://github.com/vaibhav2195/control-center/releases), then in the folder
+it was saved to:
+
 ```sh
-git clone https://github.com/vaibhav2195/control-center
-cd control-center
-packaging/build.sh        # needs Rust, git and dpkg-dev
-sudo apt install ./dist/control-center-p15_*_amd64.deb
+sudo apt install ./control-center-p15_*_amd64.deb
 ```
 
 Log out and back in once; the icon is then in the tray. The driver is built for every
 kernel by DKMS, which needs the kernel headers. With Secure Boot on, its key has to be
 enrolled as well.
 
-`dist/control-center-p15-installer.run` does the same and also removes older Clevo tools
-(`clevo-ctl`, `clevo-control` and the first version of this app): run it with `sudo bash`.
-
 Uninstall with `sudo apt purge control-center-p15`.
+
+To build the package yourself (needs Rust, git and dpkg-dev):
+
+```sh
+git clone https://github.com/vaibhav2195/control-center
+cd control-center
+packaging/build.sh
+```
+
+This also makes `dist/control-center-p15-installer.run`, which installs the same package
+and removes older Clevo tools (`clevo-ctl`, `clevo-control` and the first version of this
+app): run it with `sudo bash`.
 
 ## Use
 
@@ -92,3 +102,10 @@ of its memory. Both are connected by a socket in `$XDG_RUNTIME_DIR`, see
 Everything is one ACPI `_DSM` method on device `CLV0001`. Commands are in
 [src/protocol.rs](src/protocol.rs), the Windows transport in
 [src/backend/windows.rs](src/backend/windows.rs).
+
+## License
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). The Linux package contains parts of
+[tuxedo-drivers](https://github.com/tuxedocomputers/tuxedo-drivers) by TUXEDO Computers
+GmbH, under the same license. There is no warranty; you use the fan control at your own
+risk.

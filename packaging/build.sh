@@ -32,6 +32,9 @@ if [ ! -d "$driver_repo" ]; then
 	mv "$driver_repo.new" "$driver_repo"
 fi
 export CARGO_TARGET_DIR=$project/target
+# Keeps the folder names of this computer out of the programs.
+cargo_home=${CARGO_HOME:-$HOME/.cargo}
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$cargo_home=/cargo"$'\x1f'"--remap-path-prefix=$project=/project"
 (cd "$project" && cargo build --release --locked)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$project/Cargo.toml" | head -1)
 git -C "$driver_repo" diff --abbrev=7 | cmp -s - "$patch" || {
@@ -53,6 +56,9 @@ install -Dm644 -t "$root/usr/lib/udev/rules.d" "$files/70-control-center-p15.rul
 install -Dm644 -t "$root/usr/share/applications" "$files/control-center-p15.desktop"
 install -Dm644 -t "$root/usr/share/icons/hicolor/scalable/apps" "$files/control-center-p15.svg"
 install -Dm644 -t "$root/usr/share/doc/$package" "$files/copyright" "$files/README.md"
+
+"$here/library-licenses.sh" "$project" "$cargo_home" | gzip -9n >"$work/libraries.gz"
+install -Dm644 -t "$root/usr/share/doc/$package" "$work/libraries.gz"
 
 src=$root/usr/src/$dkms
 install -Dm644 -t "$src" "$files/dkms.conf" "$files/Kbuild" \
