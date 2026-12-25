@@ -1,9 +1,0 @@
-/* Allow users in clevo-control and sudo groups to run clevo-ctl without password */
-polkit.addRule(function(action, subject) {
-    if (action.id == "org.freedesktop.policykit.exec" &&
-        action.lookup("program") == "/usr/local/bin/clevo-ctl") {
-        if (subject.isInGroup("clevo-control") || subject.isInGroup("sudo") || subject.isInGroup("wheel")) {
-            return polkit.Result.YES;
-        }
-    }
-});

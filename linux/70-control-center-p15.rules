@@ -1,0 +1,5 @@
+# Fan control for the logged-in user.
+KERNEL=="tuxedo_io", TAG+="uaccess"
+
+# Keyboard light for members of the "video" group.
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*:kbd_backlight*", RUN+="/bin/sh -c 'cd /sys%p && for f in brightness multi_intensity; do [ -e $$f ] && chgrp video $$f && chmod g+w $$f; done; true'"

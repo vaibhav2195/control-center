@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+# Ends the background program, which returns the fans to the firmware first. Its
+# window closes by itself. The driver cannot be replaced while it is in use.
+stop_background() {
+	pkill -TERM -x ccp15-tray || return 0
+	for _ in $(seq 50); do
+		pgrep -x 'ccp15-tray|control-center' >/dev/null || return 0
+		sleep 0.2
+	done
+}
+
+case "$1" in
+remove|upgrade|deconfigure)
+	stop_background
+	if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+		rmmod tuxedo_io clevo_acpi clevo_wmi tuxedo_keyboard tuxedo_compatibility_check 2>/dev/null || true
+	fi
+	if [ -n "$(dkms status -m tuxedo-drivers-p15 -v @DKMS_VERSION@)" ]; then
+		dkms remove -m tuxedo-drivers-p15 -v @DKMS_VERSION@ --all
+	fi
+	;;
+esac

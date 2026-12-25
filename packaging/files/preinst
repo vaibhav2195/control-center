@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# The driver talks to the laptop's fan controller, so other models are refused.
+if [ "$1" = install ] && [ -z "$CONTROL_CENTER_P15_FORCE" ]; then
+	vendor=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)
+	product=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
+	if [ "$vendor" != COLORFUL ] || [ "$product" != "P15 23" ]; then
+		echo "Control Center P15 is only for the COLORFUL P15 23. This is: $vendor $product" >&2
+		exit 1
+	fi
+fi

@@ -1,0 +1,13 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+
+Files: *
+Copyright: 2026 Vaibhav
+License: unspecified
+ The project does not state a license.
+
+Files: usr/src/tuxedo-drivers-p15-*
+Copyright: 2018-2026 TUXEDO Computers GmbH <tux@tuxedocomputers.com>
+License: GPL-2.0-or-later
+ Source: https://github.com/tuxedocomputers/tuxedo-drivers, version 4.26.1,
+ with a patch for the keyboard of the COLORFUL P15 23.
+ On Debian systems the license text is in /usr/share/common-licenses/GPL-2.

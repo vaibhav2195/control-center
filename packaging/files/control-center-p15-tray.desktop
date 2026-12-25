@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Control Center P15
+Comment=Keeps the fan curve and the keyboard light going in the background
+TryExec=/usr/bin/ccp15-tray
+Exec=/usr/bin/ccp15-tray --replace
+Icon=control-center-p15
+Terminal=false
+X-GNOME-Autostart-enabled=true

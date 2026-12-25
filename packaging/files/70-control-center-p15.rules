@@ -1,0 +1,14 @@
+# Fan control for the logged-in user.
+KERNEL=="tuxedo_io", TAG+="uaccess"
+
+# Keyboard light and charge limit for members of the "video" group. The driver
+# adds the charge limit files without an event of their own, so its "bind" event
+# is used for them.
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*:kbd_backlight*", RUN+="/usr/lib/control-center-p15/grant-access"
+ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", RUN+="/usr/lib/control-center-p15/grant-access"
+ACTION=="bind|change", SUBSYSTEM=="platform", DRIVER=="tuxedo_keyboard", RUN+="/usr/lib/control-center-p15/grant-access"
+
+# Keep the time after which the keyboard light goes off. The driver sends "change"
+# when it was set.
+ACTION=="bind", SUBSYSTEM=="platform", DRIVER=="tuxedo_keyboard", RUN+="/usr/lib/control-center-p15/idle-off restore"
+ACTION=="change", SUBSYSTEM=="platform", DRIVER=="tuxedo_keyboard", RUN+="/usr/lib/control-center-p15/idle-off save"

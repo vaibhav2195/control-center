@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Control Center P15
+GenericName=Laptop Control
+Comment=Keyboard light, fans and battery charge limit
+Exec=/usr/bin/control-center
+Icon=control-center-p15
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=fan;keyboard;backlight;battery;clevo;colorful;
+StartupWMClass=control-center-p15

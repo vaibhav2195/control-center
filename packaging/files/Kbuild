@@ -1,0 +1,8 @@
+# Only the modules the COLORFUL P15 23 needs. The rest of tuxedo-drivers is for
+# other laptops.
+obj-m += clevo_acpi.o
+obj-m += clevo_wmi.o
+obj-m += tuxedo_keyboard.o
+
+obj-y += tuxedo_compatibility_check/
+obj-y += tuxedo_io/

@@ -1,0 +1,37 @@
+#!/bin/sh
+set -e
+
+# The keyboard light and the charge limit are open to the group "video". People who
+# may use sudo can change them anyway, so they are added; others are left to them.
+give_access() {
+	getent group sudo | cut -d: -f4 | tr ',' '\n' | while read -r user; do
+		[ -n "$user" ] || continue
+		id -nG "$user" 2>/dev/null | tr ' ' '\n' | grep -qx video && continue
+		if usermod -aG video "$user"; then
+			echo "Gave '$user' access to the keyboard light and charge limit."
+		fi
+	done
+}
+
+if [ "$1" = configure ]; then
+	/usr/lib/dkms/common.postinst tuxedo-drivers-p15 @DKMS_VERSION@ /usr/share/control-center-p15 "" "$2"
+	give_access
+
+	if [ -d /run/systemd/system ]; then
+		udevadm control --reload || true
+		# Replaces the driver of an earlier version, unless it is in use.
+		rmmod tuxedo_io clevo_acpi clevo_wmi tuxedo_keyboard tuxedo_compatibility_check 2>/dev/null || true
+		if ! modprobe -a clevo_acpi tuxedo_io; then
+			if [ ! -e "/lib/modules/$(uname -r)/build/include" ]; then
+				echo "The driver needs the kernel headers. Install them with:" >&2
+				echo "  sudo apt install linux-headers-$(uname -r)" >&2
+			fi
+			echo "The driver could not be loaded now; it will be tried again at the next start." >&2
+		fi
+		udevadm trigger --subsystem-match=misc --subsystem-match=tuxedo_io \
+			--subsystem-match=leds --subsystem-match=power_supply || true
+	fi
+	if [ -z "$2" ]; then
+		echo "Control Center P15 is installed. Log out and back in once: its icon is then in the tray."
+	fi
+fi

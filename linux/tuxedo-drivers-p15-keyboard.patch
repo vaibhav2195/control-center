@@ -1,0 +1,134 @@
+diff --git a/src/clevo_interfaces.h b/src/clevo_interfaces.h
+index 12cbb42..7b159a9 100644
+--- a/src/clevo_interfaces.h
++++ b/src/clevo_interfaces.h
+@@ -72,6 +72,7 @@
+ 
+ #define CLEVO_CMD_OPT			0x79
+ #define CLEVO_CMD_OPT_SUB_SET_PERF_PROF	0x19
++#define CLEVO_CMD_OPT_SUB_SET_KB_IDLE_OFF	0x18 // Seconds in the middle two bytes, 0xff in the lowest to enable
+ 
+ struct clevo_interface_t {
+ 	char *string_id;
+diff --git a/src/clevo_leds.h b/src/clevo_leds.h
+index dfad8d4..1364146 100644
+--- a/src/clevo_leds.h
++++ b/src/clevo_leds.h
+@@ -75,6 +75,12 @@ static bool dmi_string_in(enum dmi_field f, const char *str);
+ static enum clevo_kb_backlight_types clevo_kb_backlight_type = CLEVO_KB_BACKLIGHT_TYPE_NONE;
+ static bool leds_initialized = false;
+ 
++// Turning the light off after some time without a key press, done by the firmware.
++// Known from the COLORFUL P15 23 only. There is no command to read the time back.
++static bool clevo_kb_has_idle_off = false;
++static u16 clevo_kb_idle_off_seconds = 0; // 0: never
++static DEFINE_MUTEX(clevo_kb_idle_off_lock);
++
+ /**
+  * Color scaling quirk list
+  */
+@@ -124,6 +130,57 @@ static int clevo_evaluate_set_keyboard_status(u8 state)
+ 	return clevo_evaluate_method(CLEVO_CMD_SET_KB_RGB_LEDS, cmd, NULL);
+ }
+ 
++static int clevo_evaluate_set_idle_off(u16 seconds)
++{
++	int ret;
++	u32 result = 0;
++	u32 arg = CLEVO_CMD_OPT_SUB_SET_KB_IDLE_OFF << 0x18;
++
++	if (seconds)
++		arg |= ((u32)seconds << 0x08) | 0xff;
++
++	ret = clevo_evaluate_method(CLEVO_CMD_OPT, arg, &result);
++	if (ret)
++		return ret;
++
++	// The firmware confirms a command by returning its number
++	if (result != CLEVO_CMD_OPT)
++		pr_notice("Unexpected reply to keyboard idle off %u s: 0x%08x\n", seconds, result);
++
++	return result == 0x80000002 ? -EOPNOTSUPP : 0;
++}
++
++static ssize_t kbd_backlight_idle_off_show(struct device *dev, struct device_attribute *attr, char *buf)
++{
++	return sysfs_emit(buf, "%u\n", READ_ONCE(clevo_kb_idle_off_seconds));
++}
++
++static ssize_t kbd_backlight_idle_off_store(struct device *dev, struct device_attribute *attr,
++					    const char *buf, size_t size)
++{
++	int ret;
++	u16 seconds;
++
++	ret = kstrtou16(buf, 10, &seconds);
++	if (ret)
++		return ret;
++
++	mutex_lock(&clevo_kb_idle_off_lock);
++	ret = clevo_evaluate_set_idle_off(seconds);
++	if (!ret)
++		WRITE_ONCE(clevo_kb_idle_off_seconds, seconds);
++	mutex_unlock(&clevo_kb_idle_off_lock);
++	if (ret)
++		return ret;
++
++	// Lets udev save the new value
++	kobject_uevent(&dev->kobj, KOBJ_CHANGE);
++
++	return size;
++}
++
++static DEVICE_ATTR_RW(kbd_backlight_idle_off);
++
+ static void clevo_leds_set_brightness(struct led_classdev *led_cdev __always_unused, enum led_brightness brightness) {
+ 	int ret = clevo_evaluate_set_white_brightness(brightness);
+ 	if (ret) {
+@@ -394,6 +451,12 @@ int clevo_leds_init(struct platform_device *dev)
+ 	}
+ 	pr_debug("Keyboard backlight type: 0x%02x\n", clevo_kb_backlight_type);
+ 
++	// COLORFUL P15 23 reports the single zone RGB type with an additional flag
++	if (clevo_kb_backlight_type == 0x26) {
++		clevo_kb_backlight_type = CLEVO_KB_BACKLIGHT_TYPE_1_ZONE_RGB;
++		clevo_kb_has_idle_off = true;
++	}
++
+ 	// detection of N14xWUs white keyboard backlight with five steps fails
+ 	// old DMI strings may have trailing spaces (dmi_string_in for substring match)
+ 	if (dmi_string_in(DMI_BOARD_NAME, "N14xWU") ||
+@@ -448,6 +511,15 @@ int clevo_leds_init(struct platform_device *dev)
+ 		}
+ 	}
+ 
++	if (clevo_kb_has_idle_off) {
++		// Start from a known state, the previous value cannot be read
++		clevo_evaluate_set_idle_off(clevo_kb_idle_off_seconds);
++		if (device_create_file(&dev->dev, &dev_attr_kbd_backlight_idle_off)) {
++			pr_err("Creating kbd_backlight_idle_off failed\n");
++			clevo_kb_has_idle_off = false;
++		}
++	}
++
+ 	leds_initialized = true;
+ 	return 0;
+ }
+@@ -477,11 +549,17 @@ int clevo_leds_resume(struct platform_device *dev)
+ 	default:
+ 		break;
+ 	}
++	if (clevo_kb_has_idle_off)
++		clevo_evaluate_set_idle_off(clevo_kb_idle_off_seconds);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(clevo_leds_resume);
+ 
+ int clevo_leds_remove(struct platform_device *dev) {
++	if (clevo_kb_has_idle_off) {
++		device_remove_file(&dev->dev, &dev_attr_kbd_backlight_idle_off);
++		clevo_kb_has_idle_off = false;
++	}
+ 	if (leds_initialized) {
+ 		if (clevo_kb_backlight_type == CLEVO_KB_BACKLIGHT_TYPE_FIXED_COLOR) {
+ 			led_classdev_unregister(&clevo_led_cdev);

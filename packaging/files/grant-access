@@ -1,0 +1,16 @@
+#!/bin/sh
+# Run by udev: lets members of "video" set the keyboard light, its idle time and the
+# charge limit.
+set --
+for file in \
+	/sys/class/leds/*:kbd_backlight*/brightness \
+	/sys/class/leds/*:kbd_backlight*/multi_intensity \
+	/sys/devices/platform/tuxedo_keyboard/kbd_backlight_idle_off \
+	/sys/class/power_supply/BAT*/charge_type \
+	/sys/class/power_supply/BAT*/charge_control_start_threshold \
+	/sys/class/power_supply/BAT*/charge_control_end_threshold
+do
+	[ -e "$file" ] && set -- "$@" "$file"
+done
+[ $# -eq 0 ] && exit 0
+chgrp video "$@" && chmod g+w "$@"

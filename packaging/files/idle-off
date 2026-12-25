@@ -1,0 +1,21 @@
+#!/bin/sh
+# Run by udev: keeps the keyboard light's idle time across restarts, because the
+# driver starts with "never". "restore" runs when the driver has started, "save"
+# whenever the time was changed.
+setting=/sys/devices/platform/tuxedo_keyboard/kbd_backlight_idle_off
+saved=/var/lib/control-center-p15/idle-off
+
+[ -e "$setting" ] || exit 0
+current=$(cat "$setting")
+stored=$(cat "$saved" 2>/dev/null)
+[ "$current" = "$stored" ] && exit 0
+
+case "$1" in
+restore)
+	[ -n "$stored" ] || exit 0
+	echo "$stored" >"$setting"
+	;;
+save)
+	mkdir -p "${saved%/*}" && echo "$current" >"$saved.new" && mv "$saved.new" "$saved"
+	;;
+esac
